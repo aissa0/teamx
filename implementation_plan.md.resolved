@@ -1,0 +1,83 @@
+# Plan : Site E-Commerce Vêtements (Spring Boot)
+
+Création d'un projet Java Spring Boot complet sous `C:\Users\Hadi\OneDrive\Desktop\Google Project`, représentant une boutique de vêtements en ligne avec interface client et back-office admin.
+
+## User Review Required
+
+> [!IMPORTANT]
+> Ce projet nécessite **Java 17+** et **Maven** installés sur votre machine pour compiler et lancer l'application. Si vous ne les avez pas, je peux adapter vers une version sans compilation (HTML/CSS/JS pur).
+
+> [!NOTE]
+> La base de données utilisée sera **H2 (en mémoire)** par défaut pour le développement, pour éviter d'installer PostgreSQL. Un profil `prod` avec PostgreSQL peut être activé facilement.
+
+## Proposed Changes
+
+### Structure du Projet Maven
+
+```
+Google Project/
+├── pom.xml
+├── src/
+│   ├── main/
+│   │   ├── java/com/boutique/vetements/
+│   │   │   ├── BoutiqueApplication.java
+│   │   │   ├── config/SecurityConfig.java
+│   │   │   ├── controller/ (Home, Product, Cart, Order, Admin*)
+│   │   │   ├── model/ (User, Category, Product, Variant, Order...)
+│   │   │   ├── repository/ (interfaces JPA)
+│   │   │   └── service/ (logique métier)
+│   │   └── resources/
+│   │       ├── application.properties
+│   │       ├── static/css/style.css
+│   │       ├── static/js/app.js
+│   │       ├── templates/ (Thymeleaf HTML)
+│   │       ├── data.sql (données démo)
+│   │       └── schema.sql
+│   └── test/
+└── robots.txt / sitemap.xml
+```
+
+---
+
+### Composants Principaux
+
+#### [NEW] pom.xml
+Dépendances : Spring Boot Web, Thymeleaf, Spring Data JPA, Spring Security, H2, Lombok, Validation.
+
+#### [NEW] Entités JPA
+`User`, `Category`, `Product`, `ProductVariant`, `ProductImage`, `Order`, `OrderItem`, `CartItem`
+
+#### [NEW] Repositories & Services
+Interfaces Spring Data JPA + logique métier (panier, commandes, catalogue)
+
+#### [NEW] Controllers Spring MVC
+URLs propres (slugs SEO), pages client et admin.
+
+#### [NEW] Templates Thymeleaf
+Page d'accueil moderne, catalogue avec filtres, fiche produit, panier, login/register, back-office admin.
+
+#### [NEW] CSS Design Premium
+Design moderne : couleurs élégantes, animations, responsive mobile, typographie Google Fonts.
+
+#### [NEW] Fichiers SEO
+`sitemap.xml`, `robots.txt`, balises meta via Thymeleaf.
+
+## Verification Plan
+
+### Compilation
+```bash
+cd "C:\Users\Hadi\OneDrive\Desktop\Google Project"
+mvn clean compile
+```
+
+### Démarrage Application
+```bash
+mvn spring-boot:run
+# Ouvrir http://localhost:8080
+```
+
+### Tests Manuels
+1. Accéder à `http://localhost:8080` → Page d'accueil
+2. Accéder à `http://localhost:8080/catalogue` → Liste des produits
+3. Cliquer sur un produit → Fiche produit avec URL propre (slug)
+4. Accéder à `http://localhost:8080/admin` → Back-office

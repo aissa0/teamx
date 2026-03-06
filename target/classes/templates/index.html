@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Maison Vestia — Mode & Élégance</title>
+    <meta name="description"
+        content="Maison Vestia, votre boutique de vêtements premium. Collections Homme, Femme, Enfant. Livraison rapide partout en France." />
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar" id="navbar">
+        <a th:href="@{/}" class="brand">Maison Vestia</a>
+        <ul class="nav-links">
+            <li><a th:href="@{/}" class="active">Accueil</a></li>
+            <li><a th:href="@{/catalogue}">Catalogue</a></li>
+            <li><a th:href="@{/catalogue(categorie=1)}">Hommes</a></li>
+            <li><a th:href="@{/catalogue(categorie=2)}">Femmes</a></li>
+            <li><a th:href="@{/catalogue(categorie=3)}">Enfants</a></li>
+        </ul>
+        <div class="nav-actions">
+            <a th:href="@{/panier}" class="cart-btn">🛒 Panier</a>
+            <span sec:authorize="isAnonymous()">
+                <a th:href="@{/connexion}" class="btn-nav-auth">Connexion</a>
+            </span>
+            <span sec:authorize="isAuthenticated()">
+                <span sec:authorize="hasRole('ADMIN')">
+                    <a th:href="@{/admin}" class="btn-nav-auth">Admin</a>
+                </span>
+                <a th:href="@{/deconnexion}" class="btn-nav-auth">Déconnexion</a>
+            </span>
+        </div>
+    </nav>
+
+    <div class="page-wrapper">
+
+        <!-- HERO -->
+        <section class="hero">
+            <div class="hero-bg"></div>
+            <div class="hero-content fade-in-up">
+                <span class="hero-eyebrow">Nouvelle Collection 2025</span>
+                <h1>L'Art de <em>Bien</em> s'Habiller</h1>
+                <p>Des pièces soigneusement sélectionnées pour exprimer votre personnalité avec élégance et modernité.
+                </p>
+                <div class="hero-cta">
+                    <a th:href="@{/catalogue}" class="btn btn-primary">Découvrir la Collection</a>
+                    <a th:href="@{/catalogue(categorie=2)}" class="btn btn-outline">Nouveautés Femme</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- CATÉGORIES -->
+        <section class="section">
+            <div class="container">
+                <div class="section-title">
+                    <span class="eyebrow">Explorez</span>
+                    <h2>Nos Univers</h2>
+                    <p>Des collections pensées pour chaque moment de vie</p>
+                </div>
+                <div class="categories-grid">
+                    <a th:href="@{/catalogue(categorie=1)}" class="category-card"
+                        style="background: linear-gradient(135deg,#1a1a2e,#16213e);">
+                        <div class="category-card-content">
+                            <h3>Hommes</h3>
+                            <span>Explorer →</span>
+                        </div>
+                    </a>
+                    <a th:href="@{/catalogue(categorie=2)}" class="category-card"
+                        style="background: linear-gradient(135deg,#2d1b2e,#1a0a1e);">
+                        <div class="category-card-content">
+                            <h3>Femmes</h3>
+                            <span>Explorer →</span>
+                        </div>
+                    </a>
+                    <a th:href="@{/catalogue(categorie=3)}" class="category-card"
+                        style="background: linear-gradient(135deg,#1a2e1b,#0a1e10);">
+                        <div class="category-card-content">
+                            <h3>Enfants</h3>
+                            <span>Explorer →</span>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- NOUVEAUTÉS -->
+        <section class="section" style="background: var(--bg2); padding: 5rem 0;">
+            <div class="container">
+                <div class="section-title">
+                    <span class="eyebrow">Tendances</span>
+                    <h2>Dernières Nouveautés</h2>
+                    <p>Les pièces phares de notre saison</p>
+                </div>
+                <div class="products-grid">
+                    <div th:each="product : ${products}" class="product-card">
+                        <a th:href="@{'/produit/' + ${product.slug}}">
+                            <div class="product-card-img">
+                                <img th:if="${product.primaryImage != null}" th:src="${product.primaryImage.imageUrl}"
+                                    th:alt="${product.primaryImage.altText}" loading="lazy" />
+                                <img th:if="${product.primaryImage == null}"
+                                    src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&h=500&fit=crop"
+                                    alt="Produit" loading="lazy" />
+                                <div class="product-card-overlay">
+                                    <span class="btn btn-primary btn-sm">Voir le produit</span>
+                                </div>
+                            </div>
+                            <div class="product-card-body">
+                                <div class="product-card-cat" th:text="${product.category?.name}">Catégorie</div>
+                                <div class="product-card-name" th:text="${product.name}">Nom du produit</div>
+                                <div class="product-card-price"
+                                    th:text="${#numbers.formatDecimal(product.basePrice, 1, 2)} + ' €'">59,99 €</div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+                <div style="text-align:center; margin-top: 3rem;">
+                    <a th:href="@{/catalogue}" class="btn btn-outline">Voir tout le catalogue</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- BANNER -->
+        <section style="padding: 4rem 0; background: linear-gradient(135deg, #1a1206, #0a0a0a);">
+            <div class="container" style="text-align:center;">
+                <span
+                    style="font-size:0.7rem;letter-spacing:0.3em;text-transform:uppercase;color:var(--gold);display:block;margin-bottom:1rem;">Offre
+                    Spéciale</span>
+                <h2 style="font-family:'Playfair Display',serif;font-size:2.2rem;margin-bottom:1rem;">Livraison
+                    Offerte<br>dès 80€ d'Achat</h2>
+                <p style="color:var(--text-muted);margin-bottom:2rem;">Profitez de la livraison gratuite sur toute la
+                    France métropolitaine</p>
+                <a th:href="@{/catalogue}" class="btn btn-primary">J'en profite</a>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div>
+                    <div class="footer-brand">Maison Vestia</div>
+                    <p class="footer-tagline">L'élégance à la portée de tous. Collections soigneusement sélectionnées
+                        pour un style intemporel.</p>
+                </div>
+                <div class="footer-col">
+                    <h4>Navigation</h4>
+                    <ul>
+                        <li><a th:href="@{/}">Accueil</a></li>
+                        <li><a th:href="@{/catalogue}">Catalogue</a></li>
+                        <li><a th:href="@{/catalogue(categorie=1)}">Hommes</a></li>
+                        <li><a th:href="@{/catalogue(categorie=2)}">Femmes</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Informations</h4>
+                    <ul>
+                        <li><a href="#">Mentions légales</a></li>
+                        <li><a href="#">CGV</a></li>
+                        <li><a href="#">Politique de retour</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Contact</h4>
+                    <ul>
+                        <li><a href="mailto:contact@maison-vestia.fr">contact@maison-vestia.fr</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <span>© 2025 Maison Vestia. Tous droits réservés.</span>
+                <span>Fait avec ❤️ en France</span>
+            </div>
+        </div>
+    </footer>
+
+    <script th:src="@{/js/app.js}"></script>
+</body>
+
+</html>

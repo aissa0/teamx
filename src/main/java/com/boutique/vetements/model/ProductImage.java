@@ -21,6 +21,13 @@ public class ProductImage {
 
     private String imageUrl;
     private String altText;
-    private boolean primary;
+
+    @Column(name = "is_main")
+    private boolean mainImage;
+
     private int sortOrder;
+
+    public boolean isPrimary() {
+        return mainImage;
+    }
 }

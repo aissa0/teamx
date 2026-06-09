@@ -31,7 +31,7 @@
         </span>
         <span sec:authorize="isAuthenticated()">
             <span sec:authorize="hasRole('ADMIN')">
-                <a th:href="@{/admin}" class="btn-nav-auth">Admin</a>
+                <a th:href="@{/admin}" class="btn-admin-special">Admin</a>
             </span>
             <a th:href="@{/deconnexion}" class="btn-nav-auth">Déconnexion</a>
         </span>

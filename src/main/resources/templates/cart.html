@@ -5,7 +5,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title th:text="#{cart.title} + ' | TheStart Lebanon'">Cart | TheStart</title>
+    <title th:text="#{cart.title} + ' | MaisonHome Lebanon'">Cart | MaisonHome</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" th:href="@{/css/style.css}" />
@@ -13,7 +13,7 @@
 
 <body>
     <nav class="navbar">
-        <a th:href="@{/}" class="brand">TheStart</a>
+        <a th:href="@{/}" class="brand">MaisonHome</a>
         <ul class="nav-links">
             <li><a th:href="@{/}" th:text="#{nav.home}">Home</a></li>
             <li><a th:href="@{/catalogue}" th:text="#{nav.shop}">Shop</a></li>
@@ -32,18 +32,19 @@
     <div class="page-wrapper">
         <section class="section">
             <div class="container">
-                <div class="section-title" style="text-align:left;margin-bottom:2rem;">
+                <div class="section-title section-title-left">
                     <span class="eyebrow" th:text="#{cart.eyebrow}">Shopping</span>
                     <h1 th:text="#{cart.title}">My Cart</h1>
                 </div>
+
                 <!-- Empty Cart -->
                 <div th:if="${#lists.isEmpty(cartItems)}" class="empty-cart">
-                    <div style="font-size:3rem;margin-bottom:1rem;">🛍️</div>
+                    <div class="empty-icon">🏠</div>
                     <h2 th:text="#{cart.empty.title}">Your cart is empty</h2>
-                    <p style="color:var(--text-muted);margin-bottom:2rem;" th:text="#{cart.empty.desc}">Discover our
-                        collections</p>
+                    <p class="empty-desc" th:text="#{cart.empty.desc}">Discover our collections</p>
                     <a th:href="@{/catalogue}" class="btn btn-primary" th:text="#{cart.discover}">Discover the Shop</a>
                 </div>
+
                 <!-- Cart Items -->
                 <div th:if="${!#lists.isEmpty(cartItems)}" class="cart-layout">
                     <div>
@@ -51,18 +52,18 @@
                             <div class="cart-item-img">
                                 <img th:if="${item.variant.product.primaryImage != null}"
                                     th:src="${item.variant.product.primaryImage.imageUrl}"
-                                    th:alt="${item.variant.product.name}" />
+                                    alt="" th:alt="${item.variant.product.name}" />
                                 <img th:if="${item.variant.product.primaryImage == null}"
-                                    src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=200&h=250&fit=crop"
-                                    alt="Product" />
+                                    src="https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=200&h=200&fit=crop"
+                                    alt="Home product" />
                             </div>
                             <div>
                                 <div class="cart-item-name" th:text="${item.variant.product.name}">Name</div>
                                 <div class="cart-item-variant">
-                                    <span th:text="#{cart.size}">Size</span>: <span
+                                    <span th:text="#{cart.size}">Variant</span>: <span
                                         th:text="${item.variant.size}">M</span>
                                     · <span th:text="#{cart.color}">Color</span>: <span
-                                        th:text="${item.variant.color}">Blue</span>
+                                        th:text="${item.variant.color}">Brown</span>
                                 </div>
                                 <div class="cart-item-variant">
                                     <span th:text="#{cart.qty}">Qty</span>: <span th:text="${item.quantity}">1</span>
@@ -80,37 +81,33 @@
                             </div>
                         </div>
                     </div>
+
                     <!-- ORDER SUMMARY -->
                     <div class="cart-summary">
                         <h3 th:text="#{cart.summary}">Order Summary</h3>
                         <div class="summary-row">
                             <span th:text="#{cart.subtotal}">Subtotal</span>
-                            <span th:text="${#numbers.formatInteger(cartTotal.longValue(),1,'COMMA')} + ' LBP'">0
-                                LBP</span>
+                            <span th:text="${#numbers.formatInteger(cartTotal.longValue(),1,'COMMA')} + ' LBP'">0 LBP</span>
                         </div>
                         <div class="summary-row">
                             <span th:text="#{cart.delivery}">Delivery</span>
-                            <span
-                                th:text="${cartTotal.longValue() >= 1500000} ? #{cart.free} : #{cart.delivery.fee}">50,000
-                                LBP</span>
+                            <span th:text="${cartTotal.longValue() >= 1500000} ? #{cart.free} : #{cart.delivery.fee}">50,000 LBP</span>
                         </div>
                         <div class="summary-row total">
                             <span th:text="#{cart.total}">Total</span>
-                            <span th:text="${#numbers.formatInteger(cartTotal.longValue(),1,'COMMA')} + ' LBP'">0
-                                LBP</span>
+                            <span th:text="${#numbers.formatInteger(cartTotal.longValue(),1,'COMMA')} + ' LBP'">0 LBP</span>
                         </div>
-                        <div style="margin-top:1.5rem;">
-                            <!-- WhatsApp Order Button -->
+                        <div class="cart-action-primary">
                             <a id="whatsapp-order-btn" href="#" target="_blank" rel="noopener noreferrer"
                                 class="btn btn-whatsapp btn-full" th:text="#{cart.order}">📱 Order via WhatsApp</a>
-                            <p style="text-align:center;font-size:0.72rem;color:var(--text-muted);margin-top:0.6rem;"
-                                th:text="#{cart.order.sub}">We will confirm your order via WhatsApp</p>
+                            <p class="cart-whatsapp-note" th:text="#{cart.order.sub}">
+                                We will confirm your order via WhatsApp</p>
                         </div>
-                        <div style="margin-top:0.75rem;">
+                        <div class="cart-action-secondary">
                             <a th:href="@{/catalogue}" class="btn btn-outline btn-full"
                                 th:text="#{cart.continue}">Continue Shopping</a>
                         </div>
-                        <p style="text-align:center;font-size:0.75rem;color:var(--text-muted);margin-top:1rem;">
+                        <p class="cart-secure-note">
                             <span th:text="#{cart.secure}">🔒 Secure Payment</span>
                         </p>
                     </div>
@@ -125,9 +122,6 @@
             var btn = document.getElementById('whatsapp-order-btn');
             if (!btn) return;
 
-            /* -------------------------------------------------------
-               Build the Arabic WhatsApp message
-               ------------------------------------------------------- */
             function buildMessage(locationUrl) {
                 var items = document.querySelectorAll('.cart-item');
                 var lines = [];
@@ -135,25 +129,22 @@
                 items.forEach(function (item) {
                     var name = (item.querySelector('.cart-item-name')?.innerText || '').trim();
                     var details = item.querySelectorAll('.cart-item-variant');
-                    var sizeColor = details[0] ? details[0].innerText.trim() : '';
+                    var variant = details[0] ? details[0].innerText.trim() : '';
                     var qty = details[1] ? details[1].innerText.trim() : '';
                     var price = (item.querySelector('.cart-item-price')?.innerText || '').trim();
 
-                    // Remove empty segments (avoid " |  | ")
                     var parts = [name];
-                    if (sizeColor) parts.push(sizeColor);
+                    if (variant) parts.push(variant);
                     if (qty) parts.push(qty);
                     if (price) parts.push('← ' + price);
 
                     lines.push('• ' + parts.join(' | '));
                 });
 
-                // Get order total
                 var totalEls = document.querySelectorAll('.summary-row.total span');
                 var total = totalEls.length > 1 ? totalEls[1].innerText.trim() : '';
 
-                // ── Arabic message ──
-                var msg = '🛍️ *مرحباً TheStart!*\n';
+                var msg = '🏠 *مرحباً MaisonHome!*\n';
                 msg += 'أرغب في تقديم طلب جديد:\n';
                 msg += '━━━━━━━━━━━━━━━━━━\n';
                 msg += lines.join('\n');
@@ -170,45 +161,34 @@
                 return msg;
             }
 
-            /* -------------------------------------------------------
-               Open WhatsApp with the built message
-               ------------------------------------------------------- */
             function openWhatsApp(locationUrl) {
                 var msg = buildMessage(locationUrl);
                 window.open('https://wa.me/33695292998?text=' + encodeURIComponent(msg), '_blank');
-                // Restore button
                 btn.textContent = btn.dataset.original || '📱 اطلب عبر واتساب';
                 btn.style.pointerEvents = 'auto';
                 btn.style.opacity = '1';
             }
 
-            /* -------------------------------------------------------
-               On click: request location first, then open WhatsApp
-               ------------------------------------------------------- */
             btn.addEventListener('click', function (e) {
                 e.preventDefault();
 
-                // Save original label and show loading state
                 btn.dataset.original = btn.textContent;
-                btn.textContent = '� جاري تحديد موقعك...';
+                btn.textContent = '📍 جاري تحديد موقعك...';
                 btn.style.pointerEvents = 'none';
                 btn.style.opacity = '0.85';
 
                 if (!navigator.geolocation) {
-                    // Browser doesn't support geolocation — send without location
                     openWhatsApp(null);
                     return;
                 }
 
                 navigator.geolocation.getCurrentPosition(
-                    // ✅ Location granted
                     function (pos) {
                         var lat = pos.coords.latitude.toFixed(6);
                         var lng = pos.coords.longitude.toFixed(6);
                         var mapUrl = 'https://maps.google.com/?q=' + lat + ',' + lng;
                         openWhatsApp(mapUrl);
                     },
-                    // ❌ Location denied or error — send without location
                     function () {
                         openWhatsApp(null);
                     },
@@ -218,11 +198,10 @@
         })();
     </script>
 
-
     <footer class="footer">
         <div class="container">
             <div class="footer-bottom">
-                <span>© 2025 TheStart Lebanon 🇱🇧</span>
+                <span>© 2025 MaisonHome Lebanon 🇱🇧</span>
             </div>
         </div>
     </footer>

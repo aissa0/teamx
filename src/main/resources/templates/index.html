@@ -5,9 +5,9 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>TheStart — Fashion Store Lebanon</title>
+    <title>MaisonHome — Home Goods Store Lebanon</title>
     <meta name="description"
-        content="TheStart, your premium fashion boutique in Lebanon. Men, Women &amp; Kids collections. Shop online and get fast delivery across Lebanon." />
+        content="MaisonHome, your premium home goods store in Lebanon. Kitchen, Dining &amp; Décor collections. Shop online and get fast delivery across Lebanon." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" th:href="@{/css/style.css}" />
@@ -16,17 +16,16 @@
 <body>
 
     <nav class="navbar" id="navbar">
-        <a th:href="@{/}" class="brand">TheStart</a>
+        <a th:href="@{/}" class="brand">MaisonHome</a>
         <ul class="nav-links">
             <li><a th:href="@{/}" class="active" th:text="#{nav.home}">Home</a></li>
             <li><a th:href="@{/catalogue}" th:text="#{nav.shop}">Shop</a></li>
-            <li><a th:href="@{/catalogue(categorie=1)}" th:text="#{nav.men}">Men</a></li>
-            <li><a th:href="@{/catalogue(categorie=2)}" th:text="#{nav.women}">Women</a></li>
-            <li><a th:href="@{/catalogue(categorie=3)}" th:text="#{nav.kids}">Kids</a></li>
+            <li><a th:href="@{/catalogue(categorie=1)}" th:text="#{nav.kitchen}">Kitchen</a></li>
+            <li><a th:href="@{/catalogue(categorie=2)}" th:text="#{nav.dining}">Dining</a></li>
+            <li><a th:href="@{/catalogue(categorie=3)}" th:text="#{nav.decor}">Décor</a></li>
         </ul>
         <div class="nav-actions">
             <a th:href="@{/panier}" class="cart-btn">🛒 <span th:text="#{nav.cart}">Cart</span></a>
-            <!-- Language Toggle -->
             <a th:href="${#locale.language == 'ar'} ? '/?lang=en' : '/?lang=ar'" class="lang-toggle-btn"
                 th:text="#{nav.lang}">🇱🇧 عربي</a>
             <span sec:authorize="isAnonymous()">
@@ -34,7 +33,7 @@
             </span>
             <span sec:authorize="isAuthenticated()">
                 <span sec:authorize="hasRole('ADMIN')">
-                    <a th:href="@{/admin}" class="btn-nav-auth" th:text="#{nav.admin}">Admin</a>
+                    <a th:href="@{/admin}" class="btn-admin-special" th:text="#{nav.admin}">Admin</a>
                 </span>
                 <a th:href="@{/deconnexion}" class="btn-nav-auth" th:text="#{nav.logout}">Logout</a>
             </span>
@@ -48,12 +47,12 @@
             <div class="hero-bg"></div>
             <div class="hero-content fade-in-up">
                 <span class="hero-eyebrow" th:text="#{hero.eyebrow}">New Collection 2025</span>
-                <h1 th:utext="#{hero.title}">The Art of <em>Dressing</em> Well</h1>
-                <p th:text="#{hero.desc}">Carefully curated pieces...</p>
+                <h1 th:utext="#{hero.title}">The Art of <em>Living</em> Well</h1>
+                <p th:text="#{hero.desc}">Carefully curated home essentials...</p>
                 <div class="hero-cta">
                     <a th:href="@{/catalogue}" class="btn btn-primary" th:text="#{hero.btn1}">Discover</a>
-                    <a th:href="@{/catalogue(categorie=2)}" class="btn btn-outline" th:text="#{hero.btn2}">Women's
-                        Arrivals</a>
+                    <a th:href="@{/catalogue(categorie=2)}" class="btn btn-outline" th:text="#{hero.btn2}">Dining
+                        Collection</a>
                 </div>
             </div>
         </section>
@@ -64,27 +63,27 @@
                 <div class="section-title">
                     <span class="eyebrow" th:text="#{cat.eyebrow}">Explore</span>
                     <h2 th:text="#{cat.title}">Our Collections</h2>
-                    <p th:text="#{cat.desc}">Designed for every moment</p>
+                    <p th:text="#{cat.desc}">Beautiful pieces for every room</p>
                 </div>
                 <div class="categories-grid">
-                    <a th:href="@{/catalogue(categorie=1)}" class="category-card"
-                        style="background:linear-gradient(135deg,#1a1a2e,#16213e);">
+                    <a th:href="@{/catalogue(categorie=1)}" class="category-card category-card--kitchen">
+                        <div class="category-card-icon">🍽️</div>
                         <div class="category-card-content">
-                            <h3 th:text="#{nav.men}">Men</h3>
+                            <h3 th:text="#{nav.kitchen}">Kitchen</h3>
                             <span th:text="#{cat.shopnow}">Shop Now →</span>
                         </div>
                     </a>
-                    <a th:href="@{/catalogue(categorie=2)}" class="category-card"
-                        style="background:linear-gradient(135deg,#2d1b2e,#1a0a1e);">
+                    <a th:href="@{/catalogue(categorie=2)}" class="category-card category-card--dining">
+                        <div class="category-card-icon">🪑</div>
                         <div class="category-card-content">
-                            <h3 th:text="#{nav.women}">Women</h3>
+                            <h3 th:text="#{nav.dining}">Dining</h3>
                             <span th:text="#{cat.shopnow}">Shop Now →</span>
                         </div>
                     </a>
-                    <a th:href="@{/catalogue(categorie=3)}" class="category-card"
-                        style="background:linear-gradient(135deg,#1a2e1b,#0a1e10);">
+                    <a th:href="@{/catalogue(categorie=3)}" class="category-card category-card--decor">
+                        <div class="category-card-icon">🕯️</div>
                         <div class="category-card-content">
-                            <h3 th:text="#{nav.kids}">Kids</h3>
+                            <h3 th:text="#{nav.decor}">Décor</h3>
                             <span th:text="#{cat.shopnow}">Shop Now →</span>
                         </div>
                     </a>
@@ -93,7 +92,7 @@
         </section>
 
         <!-- NEW ARRIVALS -->
-        <section class="section" style="background:var(--bg2);padding:5rem 0;">
+        <section class="section section-dark">
             <div class="container">
                 <div class="section-title">
                     <span class="eyebrow" th:text="#{prod.eyebrow}">Trending Now</span>
@@ -104,11 +103,12 @@
                     <div th:each="product : ${products}" class="product-card">
                         <a th:href="@{'/produit/' + ${product.slug}}">
                             <div class="product-card-img">
-                                <img th:if="${product.primaryImage != null}" th:src="${product.primaryImage.imageUrl}"
-                                    th:alt="${product.primaryImage.altText}" loading="lazy" />
+                                <img th:if="${product.primaryImage != null}"
+                                    th:src="${product.primaryImage.imageUrl}"
+                                    alt="" th:alt="${product.primaryImage.altText}" loading="lazy" />
                                 <img th:if="${product.primaryImage == null}"
-                                    src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&h=500&fit=crop"
-                                    alt="Product" loading="lazy" />
+                                    src="https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=400&h=400&fit=crop"
+                                    alt="Home product" loading="lazy" />
                                 <div class="product-card-overlay">
                                     <span class="btn btn-primary btn-sm" th:text="#{prod.view}">View Product</span>
                                 </div>
@@ -123,21 +123,54 @@
                         </a>
                     </div>
                 </div>
-                <div style="text-align:center;margin-top:3rem;">
+                <div class="viewall-wrapper">
                     <a th:href="@{/catalogue}" class="btn btn-outline" th:text="#{prod.viewall}">View Full Catalogue</a>
                 </div>
             </div>
         </section>
 
+        <!-- FEATURES STRIP -->
+        <section class="features-strip">
+            <div class="container">
+                <div class="features-grid">
+                    <div class="feature-item">
+                        <span class="feature-icon">🚚</span>
+                        <div>
+                            <strong>Free Delivery</strong>
+                            <p>Orders over 1,500,000 LBP</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <span class="feature-icon">✨</span>
+                        <div>
+                            <strong>Premium Quality</strong>
+                            <p>Curated home essentials</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <span class="feature-icon">🔄</span>
+                        <div>
+                            <strong>30-Day Returns</strong>
+                            <p>Hassle-free returns</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <span class="feature-icon">📱</span>
+                        <div>
+                            <strong>WhatsApp Orders</strong>
+                            <p>Fast &amp; easy ordering</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
         <!-- PROMO BANNER -->
-        <section style="padding:4rem 0;background:linear-gradient(135deg,#1a1206,#0a0a0a);">
-            <div class="container" style="text-align:center;">
-                <span
-                    style="font-size:0.7rem;letter-spacing:0.3em;text-transform:uppercase;color:var(--gold);display:block;margin-bottom:1rem;"
-                    th:text="#{promo.eyebrow}">Special Offer</span>
-                <h2 style="font-family:'Playfair Display',serif;font-size:2.2rem;margin-bottom:1rem;"
-                    th:text="#{promo.title}">Free Delivery</h2>
-                <p style="color:var(--text-muted);margin-bottom:2rem;" th:text="#{promo.desc}">Enjoy free shipping</p>
+        <section class="promo-section">
+            <div class="container">
+                <span class="promo-eyebrow" th:text="#{promo.eyebrow}">Special Offer</span>
+                <h2 class="promo-heading" th:text="#{promo.title}">Free Delivery</h2>
+                <p class="promo-desc" th:text="#{promo.desc}">Enjoy free shipping</p>
                 <a th:href="@{/catalogue}" class="btn btn-primary" th:text="#{promo.btn}">Shop Now</a>
             </div>
         </section>
@@ -149,16 +182,17 @@
         <div class="container">
             <div class="footer-grid">
                 <div>
-                    <div class="footer-brand">TheStart</div>
-                    <p class="footer-tagline" th:text="#{footer.tagline}">Premium fashion...</p>
+                    <div class="footer-brand">MaisonHome</div>
+                    <p class="footer-tagline" th:text="#{footer.tagline}">Premium home goods...</p>
                 </div>
                 <div class="footer-col">
                     <h4 th:text="#{footer.nav}">Navigation</h4>
                     <ul>
                         <li><a th:href="@{/}" th:text="#{nav.home}">Home</a></li>
                         <li><a th:href="@{/catalogue}" th:text="#{nav.shop}">Shop</a></li>
-                        <li><a th:href="@{/catalogue(categorie=1)}" th:text="#{nav.men}">Men</a></li>
-                        <li><a th:href="@{/catalogue(categorie=2)}" th:text="#{nav.women}">Women</a></li>
+                        <li><a th:href="@{/catalogue(categorie=1)}" th:text="#{nav.kitchen}">Kitchen</a></li>
+                        <li><a th:href="@{/catalogue(categorie=2)}" th:text="#{nav.dining}">Dining</a></li>
+                        <li><a th:href="@{/catalogue(categorie=3)}" th:text="#{nav.decor}">Décor</a></li>
                     </ul>
                 </div>
                 <div class="footer-col">
@@ -173,13 +207,13 @@
                     <h4 th:text="#{footer.contact}">Contact Us</h4>
                     <ul>
                         <li><a href="tel:+330695292998">+33 06 95 29 29 98</a></li>
-                        <li><a href="mailto:contact@thestart.lb">contact@thestart.lb</a></li>
-                        <li><span style="color:var(--text-dim);">Lebanon 🇱🇧</span></li>
+                        <li><a href="mailto:contact@maisonhome.lb">contact@maisonhome.lb</a></li>
+                        <li><span class="text-dim">Lebanon 🇱🇧</span></li>
                     </ul>
                 </div>
             </div>
             <div class="footer-bottom">
-                <span th:text="#{footer.rights}">© 2025 TheStart.</span>
+                <span th:text="#{footer.rights}">© 2025 MaisonHome.</span>
                 <span th:text="#{footer.made}">Made with ❤️ in Lebanon 🇱🇧</span>
             </div>
         </div>

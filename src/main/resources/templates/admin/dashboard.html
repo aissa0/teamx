@@ -1,17 +1,17 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Admin Dashboard | TheStart</title>
+    <title>Admin Dashboard | MaisonHome</title>
     <meta name="robots" content="noindex" />
     <link rel="stylesheet" th:href="@{/css/style.css}" />
 </head>
 
 <body>
     <nav class="navbar">
-        <a th:href="@{/}" class="brand">TheStart</a>
+        <a th:href="@{/}" class="brand">MaisonHome</a>
         <div class="nav-actions">
             <a th:href="@{/}" class="btn-nav-auth">← View Site</a>
             <a th:href="@{/deconnexion}" class="btn-nav-auth">Logout</a>
@@ -24,7 +24,7 @@
                 <span class="brand">Admin Panel</span>
                 <nav class="admin-nav">
                     <a th:href="@{/admin}" class="active">📊 Dashboard</a>
-                    <a th:href="@{/admin/produits}">👕 Products</a>
+                    <a th:href="@{/admin/produits}">🏠 Products</a>
                     <a th:href="@{/catalogue}">🌐 View Site</a>
                 </nav>
             </aside>
@@ -32,7 +32,7 @@
             <main class="admin-main">
                 <div class="admin-header">
                     <h1>Dashboard</h1>
-                    <p>Overview of your TheStart store — Lebanon 🇱🇧</p>
+                    <p>Overview of your MaisonHome store — Lebanon 🇱🇧</p>
                 </div>
 
                 <div class="stats-grid">

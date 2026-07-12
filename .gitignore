@@ -1,0 +1,18 @@
+# Compiled files
+target/
+*.class
+*.jar
+*.war
+
+# IDE files
+.idea/
+.vscode/
+*.iml
+
+# Database files
+data/*.db
+data/*.lock.db
+data/*.mv.db
+
+# Logs
+*.log

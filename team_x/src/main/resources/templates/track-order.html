@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Suivre une Commande - Boutique Maison</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .tracking-container {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        
+        .tracking-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .tracking-header h1 {
+            color: #1f2937;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+        
+        .tracking-header p {
+            color: #6b7280;
+            font-size: 16px;
+        }
+        
+        .search-box {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            margin-bottom: 40px;
+        }
+        
+        .search-form {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .search-form input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 5px;
+            font-size: 16px;
+            font-family: monospace;
+        }
+        
+        .search-form input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .search-form button {
+            padding: 12px 30px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        
+        .search-form button:hover {
+            background: #5568d3;
+        }
+        
+        .placeholder {
+            color: #6b7280;
+            font-size: 14px;
+            margin-top: 15px;
+        }
+        
+        .placeholder strong {
+            font-family: monospace;
+            background: #f3f4f6;
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+        /* Success State */
+        
+        .tracking-result {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .result-header {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 20px;
+            margin-bottom: 30px;
+            padding-bottom: 30px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+        
+        .result-info h2 {
+            margin: 0 0 10px 0;
+            color: #1f2937;
+        }
+        
+        .result-code {
+            font-family: monospace;
+            font-size: 14px;
+            background: #f9fafb;
+            padding: 8px 12px;
+            border-radius: 5px;
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .result-status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        
+        .status-paid {
+            background: #dbeafe;
+            color: #0c2340;
+        }
+        
+        .status-shipped {
+            background: #e0e7ff;
+            color: #3730a3;
+        }
+        
+        .status-in-delivery {
+            background: #fce7f3;
+            color: #831843;
+        }
+        
+        .status-delivered {
+            background: #dcfce7;
+            color: #15803d;
+        }
+        
+        .status-cancelled {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        
+        .result-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .result-detail {
+            background: #f9fafb;
+            padding: 15px;
+            border-radius: 5px;
+        }
+        
+        .result-detail strong {
+            color: #374151;
+            display: block;
+            margin-bottom: 5px;
+        }
+        
+        .result-detail span {
+            color: #6b7280;
+        }
+        
+        .timeline {
+            margin-top: 30px;
+        }
+        
+        .timeline h3 {
+            margin: 0 0 20px 0;
+            color: #1f2937;
+        }
+        
+        .timeline-item {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+            position: relative;
+            padding-left: 40px;
+        }
+        
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: 12px;
+            top: 10px;
+            width: 16px;
+            height: 16px;
+            background: #667eea;
+            border-radius: 50%;
+            border: 3px solid white;
+            box-shadow: 0 0 0 2px #667eea;
+        }
+        
+        .timeline-item.completed::before {
+            background: #10b981;
+            box-shadow: 0 0 0 2px #10b981;
+        }
+        
+        .timeline-item.last::after {
+            display: none;
+        }
+        
+        .timeline-item:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            left: 19px;
+            top: 24px;
+            width: 2px;
+            height: calc(100% + 20px);
+            background: #e5e7eb;
+        }
+        
+        .timeline-content h4 {
+            margin: 0 0 5px 0;
+            color: #1f2937;
+        }
+        
+        .timeline-content p {
+            margin: 0 0 3px 0;
+            color: #6b7280;
+            font-size: 14px;
+        }
+        
+        .timeline-content .time {
+            color: #9ca3af;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+        /* Error State */
+        
+        .error-message {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            border-left: 4px solid #dc2626;
+        }
+        
+        .retry-link {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        .retry-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+    <div th:insert="base :: navbar"></div>
+
+    <div class="tracking-container">
+        <div class="tracking-header">
+            <h1>Suivi de Commande</h1>
+            <p>Entrez votre code de suivi pour connaître le statut de votre commande</p>
+        </div>
+
+        <div th:if="!${found} or ${found == null}" class="search-box">
+            <form method="get" th:action="@{/suivre}" class="search-form">
+                <input type="text" name="code" placeholder="Ex: TRK-1234567890-ABC12345" th:value="${param.code}" required>
+                <button type="submit">Rechercher</button>
+            </form>
+            <div class="placeholder">
+                💡 Conseil: Vous trouverez votre code de suivi dans votre email de confirmation de commande ou dans votre compte.
+            </div>
+        </div>
+
+        <!-- Error State -->
+        <div th:if="${found == false}" class="search-box">
+            <div class="error-message">
+                <strong>⚠️ Code non trouvé</strong><br> Nous n'avons pas trouvé de commande avec ce code de suivi. Veuillez vérifier que vous avez saisi le bon code.
+            </div>
+            <form method="get" th:action="@{/suivre}" class="search-form">
+                <input type="text" name="code" placeholder="Ex: TRK-1234567890-ABC12345" required>
+                <button type="submit">Réessayer</button>
+            </form>
+        </div>
+
+        <!-- Success State -->
+        <div th:if="${found == true && order != null}" class="tracking-result">
+            <div class="result-header">
+                <div class="result-info">
+                    <h2>Commande #<span th:text="${order.id}"></span></h2>
+                    <div class="result-code" th:text="${order.trackingCode}"></div>
+                    <div th:class="'result-status status-' + ${order.status.name().toLowerCase()}" th:text="${order.status.label}"></div>
+                </div>
+                <div style="text-align: right;">
+                    <div style="color: #6b7280; font-size: 14px; margin-bottom: 10px;">Total de la commande</div>
+                    <div style="font-size: 28px; font-weight: bold; color: #667eea;">
+                        <span th:text="${#numbers.formatDecimal(order.totalAmount, 1, 2)}"></span> DZD
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-details">
+                <div class="result-detail">
+                    <strong>Date de commande</strong>
+                    <span th:text="${#temporals.format(order.createdAt, 'dd/MM/yyyy HH:mm')}"></span>
+                </div>
+                <div class="result-detail">
+                    <strong>Nombre d'articles</strong>
+                    <span th:text="${order.items.size()}"></span>
+                </div>
+            </div>
+
+            <div class="timeline">
+                <h3>Historique du Suivi</h3>
+                <div th:each="track, stat : ${tracking}" th:class="'timeline-item ' + (stat.index == 0 ? 'completed' : '')">
+                    <div class="timeline-content">
+                        <h4 th:text="${track.status.label}"></h4>
+                        <p th:text="${track.description}"></p>
+                        <p th:text="${track.location}"></p>
+                        <div class="time" th:text="${#temporals.format(track.timestamp, 'dd/MM/yyyy HH:mm:ss')}"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-top: 30px; padding-top: 30px; border-top: 2px solid #e5e7eb;">
+                <a href="/suivre" class="retry-link">← Suivre une autre commande</a>
+            </div>
+        </div>
+    </div>
+
+    <div th:insert="base :: footer"></div>
+</body>
+
+</html>

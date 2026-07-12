@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin - Order Details | MaisonHome</title>
+    <meta name="robots" content="noindex" />
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+    <style>
+        .order-detail-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        .detail-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+        .form-control {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .timeline { margin-top: 1.5rem; }
+        .timeline-item {
+            padding: 1rem 0;
+            border-bottom: 1px solid #eee;
+        }
+        .timeline-item:last-child { border-bottom: none; }
+        .tracking-code-display {
+            font-family: monospace;
+            background: #f8f9fa;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            font-size: 1.2rem;
+            color: var(--gold);
+            display: inline-block;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <a th:href="@{/}" class="brand">MaisonHome</a>
+        <div class="nav-actions">
+            <a th:href="@{/}" class="btn-nav-auth">← View Site</a>
+            <a th:href="@{/deconnexion}" class="btn-nav-auth">Logout</a>
+        </div>
+    </nav>
+
+    <div class="page-wrapper">
+        <div class="admin-layout">
+            <aside class="admin-sidebar">
+                <span class="brand">Admin Panel</span>
+                <nav class="admin-nav">
+                    <a th:href="@{/admin}">📊 Dashboard</a>
+                    <a th:href="@{/admin/produits}">🏠 Products</a>
+                    <a th:href="@{/admin/commandes}" class="active">📦 Orders</a>
+                    <a th:href="@{/catalogue}">🌐 View Site</a>
+                </nav>
+            </aside>
+
+            <main class="admin-main">
+                <div class="admin-header">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <h1>Order #<span th:text="${order.id}"></span></h1>
+                            <p>Update tracking and view details</p>
+                        </div>
+                        <a th:href="@{/admin/commandes}" class="btn btn-outline">← Back to Orders</a>
+                    </div>
+                </div>
+
+                <div class="order-detail-container">
+                    <div class="detail-card">
+                        <h3>Customer & Order Info</h3>
+                        <div class="tracking-code-display" th:text="${order.trackingCode}"></div>
+                        
+                        <p><strong>Customer:</strong> <span th:text="${order.user?.fullName}"></span> (<span th:text="${order.user?.email}"></span>)</p>
+                        <p><strong>Current Status:</strong> <span class="badge" th:text="${order.status.label}"></span></p>
+                        <p><strong>Total Amount:</strong> <span th:text="${#numbers.formatDecimal(order.totalAmount, 1, 2)} + ' DZD'"></span></p>
+                        <p><strong>Date:</strong> <span th:text="${#temporals.format(order.createdAt,'dd/MM/yyyy HH:mm')}"></span></p>
+                        <hr style="margin: 1rem 0; border: none; border-top: 1px solid #eee;" />
+                        <p><strong>Shipping Address:</strong><br/>
+                            <span th:text="${order.shippingAddress}" style="white-space: pre-wrap;"></span>
+                        </p>
+                    </div>
+
+                    <div class="detail-card">
+                        <h3>Update Tracking Status</h3>
+                        <form th:action="@{'/admin/commandes/' + ${order.id} + '/status'}" method="post">
+                            <div class="form-group">
+                                <label for="status">New Status</label>
+                                <select id="status" name="status" class="form-control" required>
+                                    <option th:each="stat : ${statuses}" 
+                                            th:value="${stat.name()}" 
+                                            th:text="${stat.label}"
+                                            th:selected="${stat == order.status}">
+                                    </option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="description">Status Description (e.g., Expédition en cours)</label>
+                                <input type="text" id="description" name="description" class="form-control" placeholder="Ex: Le colis a quitté notre entrepôt" required />
+                            </div>
+                            <div class="form-group">
+                                <label for="location">Current Location (Optional)</label>
+                                <input type="text" id="location" name="location" class="form-control" placeholder="Ex: Alger" />
+                            </div>
+                            <button type="submit" class="btn btn-primary">Update Status</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="detail-card" style="margin-top: 2rem;">
+                    <h3>Tracking History</h3>
+                    <div class="timeline">
+                        <div class="timeline-item" th:each="track : ${tracking}">
+                            <strong th:text="${track.status.label}"></strong>
+                            <span style="color: #666; font-size: 0.9em; margin-left: 1rem;" th:text="${#temporals.format(track.timestamp, 'dd/MM/yyyy HH:mm')}"></span>
+                            <p style="margin: 0.5rem 0;" th:text="${track.description}"></p>
+                            <small style="color: #888;" th:if="${track.location != null and !track.location.isEmpty()}">📍 <span th:text="${track.location}"></span></small>
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+    <script th:src="@{/js/app.js}"></script>
+</body>
+
+</html>

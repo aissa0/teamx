@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Détails de la Commande - Boutique Maison</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .order-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+        
+        .tracking-code {
+            font-size: 24px;
+            font-weight: bold;
+            font-family: monospace;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 15px;
+            border-radius: 5px;
+            text-align: center;
+            margin: 15px 0;
+        }
+        
+        .status-timeline {
+            position: relative;
+            padding: 20px 0;
+        }
+        
+        .timeline-item {
+            display: flex;
+            margin-bottom: 30px;
+            position: relative;
+        }
+        
+        .timeline-marker {
+            width: 40px;
+            height: 40px;
+            background: #667eea;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            flex-shrink: 0;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .timeline-marker.completed {
+            background: #10b981;
+        }
+        
+        .timeline-marker.current {
+            background: #f59e0b;
+            box-shadow: 0 0 0 8px rgba(245, 158, 11, 0.1);
+        }
+        
+        .timeline-connector {
+            position: absolute;
+            left: 20px;
+            top: 40px;
+            width: 2px;
+            height: 30px;
+            background: #e5e7eb;
+        }
+        
+        .timeline-item:last-child .timeline-connector {
+            display: none;
+        }
+        
+        .timeline-content {
+            margin-left: 20px;
+            flex: 1;
+            padding-top: 5px;
+        }
+        
+        .timeline-status {
+            font-weight: bold;
+            font-size: 16px;
+            color: #1f2937;
+            margin-bottom: 5px;
+        }
+        
+        .timeline-description {
+            color: #6b7280;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+        
+        .timeline-location {
+            color: #9ca3af;
+            font-size: 12px;
+        }
+        
+        .timeline-time {
+            color: #d1d5db;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+        
+        .order-items {
+            margin-top: 30px;
+        }
+        
+        .item-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            padding: 15px;
+            border-bottom: 1px solid #e5e7eb;
+            align-items: center;
+        }
+        
+        .item-row header {
+            font-weight: bold;
+            background: #f9fafb;
+        }
+        
+        .summary-box {
+            background: #f9fafb;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 30px;
+        }
+        
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        
+        .summary-total {
+            display: flex;
+            justify-content: space-between;
+            font-size: 20px;
+            font-weight: bold;
+            color: #667eea;
+            border-top: 2px solid #e5e7eb;
+            padding-top: 10px;
+            margin-top: 10px;
+        }
+        
+        .address-box {
+            background: #f0f9ff;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            margin-top: 20px;
+        }
+        
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+    </style>
+</head>
+
+<body>
+    <div th:insert="base :: navbar"></div>
+
+    <div class="container" style="max-width: 900px; margin: 40px auto; padding: 0 20px;">
+        <div class="order-header">
+            <h1>Suivi de Commande</h1>
+            <p style="font-size: 14px; margin-top: 10px;">Commande #<span th:text="${order.id}"></span></p>
+            <div class="tracking-code" th:text="${order.trackingCode}"></div>
+            <p style="margin-top: 15px; font-size: 14px;">
+                Créée le: <span th:text="${#temporals.format(order.createdAt, 'dd/MM/yyyy HH:mm')}"></span>
+            </p>
+        </div>
+
+        <!-- Current Status -->
+        <div style="text-align: center; margin-bottom: 30px;">
+            <div style="font-size: 28px; font-weight: bold; color: #667eea; margin-bottom: 10px;">
+                <span th:text="${order.status.label}"></span>
+            </div>
+            <p style="color: #6b7280; font-size: 16px;" th:text="${order.status.description}"></p>
+        </div>
+
+        <!-- Timeline -->
+        <div class="status-timeline">
+            <h2 style="margin-bottom: 20px;">Historique du Suivi</h2>
+            <div th:each="track, stat : ${tracking}" class="timeline-item">
+                <div class="timeline-connector"></div>
+                <div th:class="'timeline-marker ' + (stat.index == 0 ? 'current' : 'completed')">
+                    <span th:text="${stat.count}"></span>
+                </div>
+                <div class="timeline-content">
+                    <div class="timeline-status" th:text="${track.status.label}"></div>
+                    <div class="timeline-description" th:text="${track.description}"></div>
+                    <div class="timeline-location" th:text="${track.location}"></div>
+                    <div class="timeline-time" th:text="${#temporals.format(track.timestamp, 'dd/MM/yyyy HH:mm:ss')}"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Order Items -->
+        <div class="order-items">
+            <h2 style="margin-bottom: 20px;">Articles Commandés</h2>
+            <div class="item-row header">
+                <div>Produit</div>
+                <div>Quantité</div>
+                <div>Prix Unitaire</div>
+                <div>Sous-total</div>
+            </div>
+            <div th:each="item : ${order.items}" class="item-row">
+                <div th:text="${item.variant.product.name}"></div>
+                <div th:text="${item.quantity}"></div>
+                <div th:text="${'DZD ' + #numbers.formatDecimal(item.unitPrice, 1, 2)}"></div>
+                <div th:text="${'DZD ' + #numbers.formatDecimal(item.unitPrice.multiply(item.quantity), 1, 2)}"></div>
+            </div>
+        </div>
+
+        <!-- Summary -->
+        <div class="summary-box">
+            <div class="summary-row">
+                <span>Sous-total:</span>
+                <span th:text="${'DZD ' + #numbers.formatDecimal(itemTotal, 1, 2)}"></span>
+            </div>
+            <div class="summary-row">
+                <span>Frais de port:</span>
+                <span>Gratuit</span>
+            </div>
+            <div class="summary-total">
+                <span>Total:</span>
+                <span th:text="${'DZD ' + #numbers.formatDecimal(order.totalAmount, 1, 2)}"></span>
+            </div>
+        </div>
+
+        <!-- Shipping Address -->
+        <div class="address-box">
+            <h3 style="margin: 0 0 10px 0;">Adresse de Livraison</h3>
+            <p style="margin: 0; color: #1f2937;" th:text="${order.shippingAddress}"></p>
+        </div>
+
+        <a href="/mes-commandes" class="btn-primary">Mes Commandes</a>
+    </div>
+
+    <div th:insert="base :: footer"></div>
+</body>
+
+</html>

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mes Commandes - Boutique Maison</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .orders-container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        
+        .orders-header {
+            margin-bottom: 30px;
+        }
+        
+        .orders-header h1 {
+            color: #1f2937;
+            margin-bottom: 10px;
+        }
+        
+        .order-card {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            gap: 20px;
+            align-items: center;
+        }
+        
+        .order-card:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transition: box-shadow 0.3s ease;
+        }
+        
+        .order-number {
+            font-size: 12px;
+            color: #9ca3af;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+        
+        .order-info h3 {
+            margin: 0 0 10px 0;
+            color: #1f2937;
+        }
+        
+        .order-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            color: #6b7280;
+            font-size: 14px;
+        }
+        
+        .order-status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+        
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        
+        .status-paid {
+            background: #dbeafe;
+            color: #0c2340;
+        }
+        
+        .status-shipped {
+            background: #e0e7ff;
+            color: #3730a3;
+        }
+        
+        .status-in-delivery {
+            background: #fce7f3;
+            color: #831843;
+        }
+        
+        .status-delivered {
+            background: #dcfce7;
+            color: #15803d;
+        }
+        
+        .status-cancelled {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        
+        .order-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+        
+        .btn-secondary {
+            background: #f3f4f6;
+            color: #374151;
+            border: 1px solid #d1d5db;
+        }
+        
+        .btn-secondary:hover {
+            background: #e5e7eb;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+        
+        .empty-state h2 {
+            color: #6b7280;
+            margin-bottom: 10px;
+        }
+        
+        .empty-state p {
+            color: #9ca3af;
+            margin-bottom: 20px;
+        }
+        
+        .tracking-code {
+            background: #f9fafb;
+            padding: 8px 12px;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 12px;
+            color: #667eea;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <div th:insert="base :: navbar"></div>
+
+    <div class="orders-container">
+        <div class="orders-header">
+            <h1>Mes Commandes</h1>
+            <p style="color: #6b7280;">Suivi et gestion de toutes vos commandes</p>
+        </div>
+
+        <div th:if="${orders.isEmpty()}" class="empty-state">
+            <h2>Aucune commande</h2>
+            <p>Vous n'avez pas encore passé de commande.</p>
+            <a href="/catalogue" class="btn btn-primary">Commencer à Magasiner</a>
+        </div>
+
+        <div th:unless="${orders.isEmpty()}">
+            <div th:each="order : ${orders}" class="order-card">
+                <div>
+                    <div class="order-number">Commande #<span th:text="${order.id}"></span></div>
+                    <div class="tracking-code" th:text="${order.trackingCode}"></div>
+                </div>
+                <div class="order-info">
+                    <h3>
+                        <span th:text="${#numbers.formatDecimal(order.totalAmount, 1, 2)}"></span> DZD
+                    </h3>
+                    <div th:class="'order-status status-' + ${order.status.name().toLowerCase()}" th:text="${order.status.label}"></div>
+                    <div class="order-details">
+                        <div>
+                            <strong>Date:</strong><br>
+                            <span th:text="${#temporals.format(order.createdAt, 'dd/MM/yyyy')}"></span>
+                        </div>
+                        <div>
+                            <strong>Articles:</strong><br>
+                            <span th:text="${order.items.size()}"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="order-actions">
+                    <a th:href="@{/commande/{id}(id=${order.id})}" class="btn btn-primary">Voir le Suivi</a>
+                    <a th:href="@{/suivre(code=${order.trackingCode})}" class="btn btn-secondary">Code Suivi</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:insert="base :: footer"></div>
+</body>
+
+</html>

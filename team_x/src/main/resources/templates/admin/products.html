@@ -1,0 +1,142 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Products | MaisonHome Admin</title>
+    <meta name="robots" content="noindex" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@400;700&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+
+<body>
+    <div class="admin-layout">
+
+        <!-- SIDEBAR -->
+        <aside class="admin-sidebar">
+            <a class="brand" th:href="@{/admin}">MaisonHome</a>
+            <nav class="admin-nav">
+                <a th:href="@{/admin}">📊 Dashboard</a>
+                <a th:href="@{/admin/produits}" class="active">📦 Products</a>
+                <a th:href="@{/admin/produits/creer}">➕ Add Product</a>
+                <a th:href="@{/}" class="admin-nav-muted">🏠 View Store</a>
+                <a th:href="@{/deconnexion}" class="admin-nav-danger">🔐 Logout</a>
+            </nav>
+        </aside>
+
+        <!-- MAIN -->
+        <main class="admin-main">
+            <div class="admin-header admin-header-actions">
+                <div>
+                    <h1>Products</h1>
+                    <p>Manage all your clothing items — add, edit, or remove products.</p>
+                </div>
+                <a th:href="@{/admin/produits/creer}" class="btn btn-primary">➕ Add New Product</a>
+            </div>
+
+            <!-- Flash messages -->
+            <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+            <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+            <!-- Products Table -->
+            <div class="admin-table-wrap">
+                <table class="admin-table admin-products-table">
+                    <thead>
+                        <tr>
+                            <th class="admin-products-photo-col">Photo</th>
+                            <th>Name</th>
+                            <th>Category</th>
+                            <th>Price (LBP)</th>
+                            <th>Variants</th>
+                            <th>Status</th>
+                            <th class="admin-actions-col">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="product : ${products}">
+                            <!-- Photo -->
+                            <td>
+                                <img th:if="${product.primaryImage != null}" th:src="${product.primaryImage.imageUrl}"
+                                    alt="Product thumbnail" th:alt="${product.name}" th:title="${product.name}"
+                                    class="admin-product-thumb" />
+                                <div th:if="${product.primaryImage == null}"
+                                    role="img" th:aria-label="'No product photo for ' + ${product.name}"
+                                    title="No product photo"
+                                    class="admin-product-thumb-placeholder">
+                                    🖼️
+                                </div>
+                            </td>
+                            <!-- Name -->
+                            <td>
+                                <div class="admin-product-name" th:text="${product.name}">Name</div>
+                                <div class="admin-product-slug"
+                                    th:text="${product.slug}">slug</div>
+                            </td>
+                            <!-- Category -->
+                            <td>
+                                <span class="admin-product-category"
+                                    th:text="${product.category?.name ?: '—'}">—</span>
+                            </td>
+                            <!-- Price -->
+                            <td>
+                                <span class="admin-product-price"
+                                    th:text="${#numbers.formatInteger(product.basePrice.longValue(),1,'COMMA')} + ' LBP'">0</span>
+                            </td>
+                            <!-- Variants count -->
+                            <td>
+                                <span class="badge badge-gold"
+                                    th:text="${product.variants != null ? #lists.size(product.variants) : 0} + ' sizes'"
+                                    >0</span>
+                            </td>
+                            <!-- Status -->
+                            <td>
+                                <span class="badge"
+                                    th:classappend="${product.active} ? 'badge-active' : 'badge-inactive'"
+                                    th:text="${product.active} ? 'Active' : 'Hidden'">Active</span>
+                            </td>
+                            <!-- Actions -->
+                            <td class="admin-actions-cell">
+                                <div class="admin-row-actions">
+                                    <!-- Edit -->
+                                    <a th:href="@{'/admin/produits/modifier/' + ${product.id}}"
+                                        class="btn btn-outline btn-sm">✏️ Edit</a>
+                                    <!-- Toggle Active -->
+                                    <form th:action="@{'/admin/produits/toggle/' + ${product.id}}" method="post"
+                                        class="admin-inline-form">
+                                        <input type="hidden" th:name="${_csrf.parameterName}"
+                                            th:value="${_csrf.token}" title="CSRF token" />
+                                        <button type="submit" class="btn btn-sm btn-muted"
+                                            th:text="${product.active} ? '🙈 Hide' : '👁️ Show'">Toggle</button>
+                                    </form>
+                                    <!-- Delete -->
+                                    <form th:action="@{'/admin/produits/supprimer/' + ${product.id}}" method="post"
+                                        onsubmit="return confirm('Delete this product permanently?')">
+                                        <input type="hidden" th:name="${_csrf.parameterName}"
+                                            th:value="${_csrf.token}" title="CSRF token" />
+                                        <button type="submit" class="btn btn-danger btn-sm">🗑️ Delete</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        <!-- Empty state -->
+                        <tr th:if="${#lists.isEmpty(products)}">
+                            <td colspan="7" class="admin-empty-cell">
+                                No products yet. <a th:href="@{/admin/produits/creer}" class="admin-link-gold">Add
+                                    your first product →</a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p class="admin-products-total"
+                th:text="${#lists.size(products)} + ' product(s) in total'">0 products</p>
+        </main>
+    </div>
+</body>
+
+</html>

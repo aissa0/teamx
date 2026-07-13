@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" th:dir="${#locale.language == 'ar'} ? 'rtl' : 'ltr'"
+    xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title th:text="#{cart.title} + ' | MaisonHome Lebanon'">Cart | MaisonHome</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+
+<body>
+    <nav class="navbar">
+        <a th:href="@{/}" class="brand">MaisonHome</a>
+        <ul class="nav-links">
+            <li><a th:href="@{/}" th:text="#{nav.home}">Home</a></li>
+            <li><a th:href="@{/catalogue}" th:text="#{nav.shop}">Shop</a></li>
+        </ul>
+        <div class="nav-actions">
+            <a th:href="@{/panier}" class="cart-btn">🛒 <span th:text="#{nav.cart}">Cart</span></a>
+            <a th:href="${#locale.language == 'ar'} ? '/panier?lang=en' : '/panier?lang=ar'" class="lang-toggle-btn"
+                th:text="#{nav.lang}">Language</a>
+            <span sec:authorize="isAnonymous()"><a th:href="@{/connexion}" class="btn-nav-auth"
+                    th:text="#{nav.login}">Login</a></span>
+            <span sec:authorize="isAuthenticated()">
+                <a th:href="@{/deconnexion}" class="btn-nav-auth" th:text="#{nav.logout}">Logout</a>
+            </span>
+        </div>
+    </nav>
+    <div class="page-wrapper">
+        <section class="section">
+            <div class="container">
+                <div class="section-title section-title-left">
+                    <span class="eyebrow" th:text="#{cart.eyebrow}">Shopping</span>
+                    <h1 th:text="#{cart.title}">My Cart</h1>
+                </div>
+
+                <!-- Empty Cart -->
+                <div th:if="${#lists.isEmpty(cartItems)}" class="empty-cart">
+                    <div class="empty-icon">🏠</div>
+                    <h2 th:text="#{cart.empty.title}">Your cart is empty</h2>
+                    <p class="empty-desc" th:text="#{cart.empty.desc}">Discover our collections</p>
+                    <a th:href="@{/catalogue}" class="btn btn-primary" th:text="#{cart.discover}">Discover the Shop</a>
+                </div>
+
+                <!-- Cart Items -->
+                <div th:if="${!#lists.isEmpty(cartItems)}" class="cart-layout">
+                    <div>
+                        <div th:each="item : ${cartItems}" class="cart-item">
+                            <div class="cart-item-img">
+                                <img th:if="${item.variant.product.primaryImage != null}"
+                                    th:src="${item.variant.product.primaryImage.imageUrl}"
+                                    alt="" th:alt="${item.variant.product.name}" />
+                                <img th:if="${item.variant.product.primaryImage == null}"
+                                    src="https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=200&h=200&fit=crop"
+                                    alt="Home product" />
+                            </div>
+                            <div>
+                                <div class="cart-item-name" th:text="${item.variant.product.name}">Name</div>
+                                <div class="cart-item-variant">
+                                    <span th:text="#{cart.size}">Variant</span>: <span
+                                        th:text="${item.variant.size}">M</span>
+                                    · <span th:text="#{cart.color}">Color</span>: <span
+                                        th:text="${item.variant.color}">Brown</span>
+                                </div>
+                                <div class="cart-item-variant">
+                                    <span th:text="#{cart.qty}">Qty</span>: <span th:text="${item.quantity}">1</span>
+                                </div>
+                                <div class="cart-item-price"
+                                    th:text="${#numbers.formatInteger(item.variant.effectivePrice.longValue() * item.quantity, 1, 'COMMA')} + ' LBP'">
+                                    0 LBP</div>
+                            </div>
+                            <div>
+                                <form th:action="@{'/panier/supprimer/' + ${item.id}}" method="post">
+                                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                                    <button type="submit" class="btn btn-danger btn-sm"
+                                        th:text="#{cart.remove}">Remove</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ORDER SUMMARY -->
+                    <div class="cart-summary">
+                        <h3 th:text="#{cart.summary}">Order Summary</h3>
+                        <div class="summary-row">
+                            <span th:text="#{cart.subtotal}">Subtotal</span>
+                            <span th:text="${#numbers.formatInteger(cartTotal.longValue(),1,'COMMA')} + ' LBP'">0 LBP</span>
+                        </div>
+                        <div class="summary-row">
+                            <span th:text="#{cart.delivery}">Delivery</span>
+                            <span th:text="${cartTotal.longValue() >= 1500000} ? #{cart.free} : #{cart.delivery.fee}">50,000 LBP</span>
+                        </div>
+                        <div class="summary-row total">
+                            <span th:text="#{cart.total}">Total</span>
+                            <span th:text="${#numbers.formatInteger(cartTotal.longValue(),1,'COMMA')} + ' LBP'">0 LBP</span>
+                        </div>
+                        <div class="cart-action-primary">
+                            <a id="whatsapp-order-btn" href="#" target="_blank" rel="noopener noreferrer"
+                                class="btn btn-whatsapp btn-full" th:text="#{cart.order}">📱 Order via WhatsApp</a>
+                            <p class="cart-whatsapp-note" th:text="#{cart.order.sub}">
+                                We will confirm your order via WhatsApp</p>
+                        </div>
+                        <div class="cart-action-secondary">
+                            <a th:href="@{/catalogue}" class="btn btn-outline btn-full"
+                                th:text="#{cart.continue}">Continue Shopping</a>
+                        </div>
+                        <p class="cart-secure-note">
+                            <span th:text="#{cart.secure}">🔒 Secure Payment</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- WhatsApp Order Script — Arabic message + Geolocation -->
+    <script th:inline="javascript">
+        (function () {
+            var btn = document.getElementById('whatsapp-order-btn');
+            if (!btn) return;
+
+            function buildMessage(locationUrl) {
+                var items = document.querySelectorAll('.cart-item');
+                var lines = [];
+
+                items.forEach(function (item) {
+                    var name = (item.querySelector('.cart-item-name')?.innerText || '').trim();
+                    var details = item.querySelectorAll('.cart-item-variant');
+                    var variant = details[0] ? details[0].innerText.trim() : '';
+                    var qty = details[1] ? details[1].innerText.trim() : '';
+                    var price = (item.querySelector('.cart-item-price')?.innerText || '').trim();
+
+                    var parts = [name];
+                    if (variant) parts.push(variant);
+                    if (qty) parts.push(qty);
+                    if (price) parts.push('← ' + price);
+
+                    lines.push('• ' + parts.join(' | '));
+                });
+
+                var totalEls = document.querySelectorAll('.summary-row.total span');
+                var total = totalEls.length > 1 ? totalEls[1].innerText.trim() : '';
+
+                var msg = '🏠 *مرحباً MaisonHome!*\n';
+                msg += 'أرغب في تقديم طلب جديد:\n';
+                msg += '━━━━━━━━━━━━━━━━━━\n';
+                msg += lines.join('\n');
+                msg += '\n━━━━━━━━━━━━━━━━━━\n';
+                msg += '💰 *المجموع الكلي: ' + total + '*\n';
+
+                if (locationUrl) {
+                    msg += '\n📍 *موقعي للتوصيل:*\n' + locationUrl + '\n';
+                } else {
+                    msg += '\n📍 *موقع التوصيل:* سيتم إرساله لاحقاً\n';
+                }
+
+                msg += '\nأرجو تأكيد طلبي وتفاصيل الدفع. شكراً جزيلاً! 🙏';
+                return msg;
+            }
+
+            function openWhatsApp(locationUrl) {
+                var msg = buildMessage(locationUrl);
+                window.open('https://wa.me/33695292998?text=' + encodeURIComponent(msg), '_blank');
+                btn.textContent = btn.dataset.original || '📱 اطلب عبر واتساب';
+                btn.style.pointerEvents = 'auto';
+                btn.style.opacity = '1';
+            }
+
+            btn.addEventListener('click', function (e) {
+                e.preventDefault();
+
+                btn.dataset.original = btn.textContent;
+                btn.textContent = '📍 جاري تحديد موقعك...';
+                btn.style.pointerEvents = 'none';
+                btn.style.opacity = '0.85';
+
+                if (!navigator.geolocation) {
+                    openWhatsApp(null);
+                    return;
+                }
+
+                navigator.geolocation.getCurrentPosition(
+                    function (pos) {
+                        var lat = pos.coords.latitude.toFixed(6);
+                        var lng = pos.coords.longitude.toFixed(6);
+                        var mapUrl = 'https://maps.google.com/?q=' + lat + ',' + lng;
+                        openWhatsApp(mapUrl);
+                    },
+                    function () {
+                        openWhatsApp(null);
+                    },
+                    { timeout: 10000, maximumAge: 120000, enableHighAccuracy: true }
+                );
+            });
+        })();
+    </script>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom">
+                <span>© 2025 MaisonHome Lebanon 🇱🇧</span>
+            </div>
+        </div>
+    </footer>
+    <script th:src="@{/js/app.js}"></script>
+</body>
+
+</html>

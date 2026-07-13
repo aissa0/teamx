@@ -1,0 +1,100 @@
+﻿<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Dashboard | MaisonHome</title>
+    <meta name="robots" content="noindex" />
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+
+<body>
+    <nav class="navbar">
+        <a th:href="@{/}" class="brand">MaisonHome</a>
+        <div class="nav-actions">
+            <a th:href="@{/}" class="btn-nav-auth">← View Site</a>
+            <a th:href="@{/deconnexion}" class="btn-nav-auth">Logout</a>
+        </div>
+    </nav>
+
+    <div class="page-wrapper">
+        <div class="admin-layout">
+            <aside class="admin-sidebar">
+                <span class="brand">Admin Panel</span>
+                <nav class="admin-nav">
+                    <a th:href="@{/admin}" class="active">📊 Dashboard</a>
+                    <a th:href="@{/admin/produits}">🏠 Products</a>
+                    <a th:href="@{/catalogue}">🌐 View Site</a>
+                </nav>
+            </aside>
+
+            <main class="admin-main">
+                <div class="admin-header">
+                    <h1>Dashboard</h1>
+                    <p>Overview of your MaisonHome store — Lebanon 🇱🇧</p>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <span class="stat-num" th:text="${totalProducts}">0</span>
+                        <span class="stat-label">Products</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-num" th:text="${totalUsers}">0</span>
+                        <span class="stat-label">Customers</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-num" th:text="${totalOrders}">0</span>
+                        <span class="stat-label">Orders</span>
+                    </div>
+                </div>
+
+                <div style="margin-bottom:2rem;">
+                    <h3
+                        style="margin-bottom:1rem;font-size:0.7rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);">
+                        Quick Actions</h3>
+                    <div style="display:flex;gap:1rem;flex-wrap:wrap;">
+                        <a th:href="@{/admin/produits}" class="btn btn-primary">Manage Products</a>
+                        <a th:href="@{/catalogue}" class="btn btn-outline">View Shop</a>
+                    </div>
+                </div>
+
+                <div>
+                    <h3
+                        style="margin-bottom:1rem;font-size:0.7rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);">
+                        Recent Orders</h3>
+                    <div th:if="${#lists.isEmpty(recentOrders)}"
+                        style="color:var(--text-muted);font-size:0.85rem;padding:2rem 0;">
+                        No orders yet.
+                    </div>
+                    <table class="admin-table" th:if="${!#lists.isEmpty(recentOrders)}">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Customer</th>
+                                <th>Amount (LBP)</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="order : ${recentOrders}">
+                                <td th:text="${order.id}">1</td>
+                                <td th:text="${order.user?.fullName}">Customer</td>
+                                <td
+                                    th:text="${#numbers.formatInteger(order.totalAmount.longValue(),1,'COMMA')} + ' LBP'">
+                                    0 LBP</td>
+                                <td><span class="badge badge-active" th:text="${order.status}">PENDING</span></td>
+                                <td th:text="${#temporals.format(order.createdAt,'dd/MM/yyyy')}">Date</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </main>
+        </div>
+    </div>
+    <script th:src="@{/js/app.js}"></script>
+</body>
+
+</html>

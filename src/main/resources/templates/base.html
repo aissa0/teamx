@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="${pageTitle} ?: 'Maison Vestia — Mode & Élégance'">Maison Vestia</title>
+    <meta name="description" th:content="${metaDescription} ?: 'Maison Vestia, votre boutique de vêtements premium. Collections Homme, Femme, Enfant. Livraison rapide.'"/>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+    <link rel="canonical" th:href="${canonicalUrl} ?: 'http://localhost:8080/'"/>
+</head>
+<body>
+
+<!-- ===== NAVBAR ===== -->
+<nav class="navbar" id="navbar">
+    <a th:href="@{/}" class="brand">Maison Vestia</a>
+
+    <ul class="nav-links">
+        <li><a th:href="@{/}" th:classappend="${currentPage == 'home'} ? 'active'">Accueil</a></li>
+        <li><a th:href="@{/catalogue}" th:classappend="${currentPage == 'catalogue'} ? 'active'">Catalogue</a></li>
+        <li><a th:href="@{/catalogue(categorie=1)}">Hommes</a></li>
+        <li><a th:href="@{/catalogue(categorie=2)}">Femmes</a></li>
+        <li><a th:href="@{/catalogue(categorie=3)}">Enfants</a></li>
+    </ul>
+
+    <div class="nav-actions">
+        <a th:href="@{/panier}" class="cart-btn" id="cart-btn">
+            🛒 Panier
+        </a>
+        <span sec:authorize="isAnonymous()">
+            <a th:href="@{/connexion}" class="btn-nav-auth">Connexion</a>
+        </span>
+        <span sec:authorize="isAuthenticated()">
+            <span sec:authorize="hasRole('ADMIN')">
+                <a th:href="@{/admin}" class="btn-admin-special">Admin</a>
+            </span>
+            <a th:href="@{/deconnexion}" class="btn-nav-auth">Déconnexion</a>
+        </span>
+    </div>
+</nav>
+
+<!-- ===== PAGE CONTENT ===== -->
+<div class="page-wrapper">
+    <div th:replace="${content}"></div>
+</div>
+
+<!-- ===== FOOTER ===== -->
+<footer class="footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div>
+                <div class="footer-brand">Maison Vestia</div>
+                <p class="footer-tagline">L'élégance à la portée de tous. Collections soigneusement sélectionnées pour un style intemporel.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Navigation</h4>
+                <ul>
+                    <li><a th:href="@{/}">Accueil</a></li>
+                    <li><a th:href="@{/catalogue}">Catalogue</a></li>
+                    <li><a th:href="@{/catalogue(categorie=1)}">Hommes</a></li>
+                    <li><a th:href="@{/catalogue(categorie=2)}">Femmes</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Informations</h4>
+                <ul>
+                    <li><a href="#">Mentions légales</a></li>
+                    <li><a href="#">CGV</a></li>
+                    <li><a href="#">Politique de retour</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Contact</h4>
+                <ul>
+                    <li><a href="mailto:contact@maison-vestia.fr">contact@maison-vestia.fr</a></li>
+                    <li><a href="#">+33 1 23 45 67 89</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>© 2025 Maison Vestia. Tous droits réservés.</span>
+            <span>Fait avec ❤️ en France</span>
+        </div>
+    </div>
+</footer>
+
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

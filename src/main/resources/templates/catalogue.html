@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" th:dir="${#locale.language == 'ar'} ? 'rtl' : 'ltr'"
+    xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Shop Home Goods | MaisonHome Lebanon</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+
+<body>
+    <nav class="navbar">
+        <a th:href="@{/}" class="brand">MaisonHome</a>
+        <ul class="nav-links">
+            <li><a th:href="@{/}" th:text="#{nav.home}">Home</a></li>
+            <li><a th:href="@{/catalogue}" class="active" th:text="#{nav.shop}">Shop</a></li>
+            <li><a th:href="@{/catalogue(categorie=1)}" th:text="#{nav.kitchen}">Kitchen</a></li>
+            <li><a th:href="@{/catalogue(categorie=2)}" th:text="#{nav.dining}">Dining</a></li>
+            <li><a th:href="@{/catalogue(categorie=3)}" th:text="#{nav.decor}">Décor</a></li>
+        </ul>
+        <div class="nav-actions">
+            <a th:href="@{/panier}" class="cart-btn">🛒 <span th:text="#{nav.cart}">Cart</span></a>
+            <a th:href="${#locale.language == 'ar'} ? '/catalogue?lang=en' : '/catalogue?lang=ar'"
+                class="lang-toggle-btn" th:text="#{nav.lang}">Language</a>
+            <span sec:authorize="isAnonymous()"><a th:href="@{/connexion}" class="btn-nav-auth"
+                    th:text="#{nav.login}">Login</a></span>
+            <span sec:authorize="isAuthenticated()">
+                <span sec:authorize="hasRole('ADMIN')"><a th:href="@{/admin}" class="btn-admin-special"
+                        th:text="#{nav.admin}">Admin</a></span>
+                <a th:href="@{/deconnexion}" class="btn-nav-auth" th:text="#{nav.logout}">Logout</a>
+            </span>
+        </div>
+    </nav>
+    <div class="page-wrapper">
+        <section class="section">
+            <div class="container">
+                <div class="section-title">
+                    <span class="eyebrow" th:text="#{nav.shop}">Shop</span>
+                    <h1 th:text="#{nav.shop}">Shop</h1>
+                </div>
+                <div class="catalogue-layout">
+                    <aside class="filters-panel">
+                        <h3 th:text="#{filter.title}">Filters</h3>
+                        <form th:action="@{/catalogue}" method="get">
+                            <input type="hidden" name="lang" th:value="${#locale.language}" />
+                            <div class="filter-group">
+                                <label for="filter-category" th:text="#{filter.category}">Category</label>
+                                <select id="filter-category" name="categorie" onchange="this.form.submit()">
+                                    <option value="" th:text="#{filter.all}">All Categories</option>
+                                    <option th:value="1" th:text="'🍽️ ' + #{nav.kitchen}"
+                                        th:selected="${1 == selectedCategory}">🍽️ Kitchen</option>
+                                    <option th:value="2" th:text="'🪑 ' + #{nav.dining}"
+                                        th:selected="${2 == selectedCategory}">🪑 Dining</option>
+                                    <option th:value="3" th:text="'🕯️ ' + #{nav.decor}"
+                                        th:selected="${3 == selectedCategory}">🕯️ Décor</option>
+                                </select>
+                            </div>
+                            <div class="filter-group">
+                                <label for="filter-search" th:text="#{filter.search}">Search</label>
+                                <input id="filter-search" type="text" name="recherche"
+                                    th:placeholder="#{filter.search.placeholder}" th:value="${recherche}" />
+                            </div>
+                            <div class="filter-group">
+                                <label for="filter-price-min" th:text="#{filter.price}">Price (LBP)</label>
+                                <div class="price-range">
+                                    <input id="filter-price-min" type="number" name="prixMin"
+                                        placeholder="Min" aria-label="Minimum price"
+                                        th:value="${prixMin}" min="0" />
+                                    <input id="filter-price-max" type="number" name="prixMax"
+                                        placeholder="Max" aria-label="Maximum price"
+                                        th:value="${prixMax}" min="0" />
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-full"
+                                th:text="#{filter.btn}">Filter</button>
+                            <a th:href="@{/catalogue}" class="btn btn-outline btn-full filter-reset-btn"
+                                th:text="#{filter.reset}">Reset</a>
+                        </form>
+                    </aside>
+                    <div>
+                        <p class="results-count">
+                            <span th:text="${#lists.size(products)}">0</span>
+                            <span th:text="#{prod.found}">product(s) found</span>
+                        </p>
+                        <div class="products-grid" th:if="${!#lists.isEmpty(products)}">
+                            <div th:each="product : ${products}" class="product-card">
+                                <a th:href="@{'/produit/' + ${product.slug}}">
+                                    <div class="product-card-img">
+                                        <img th:if="${product.primaryImage != null}"
+                                            th:src="${product.primaryImage.imageUrl}"
+                                            alt="" th:alt="${product.primaryImage.altText}" loading="lazy" />
+                                        <img th:if="${product.primaryImage == null}"
+                                            src="https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=400&h=400&fit=crop"
+                                            alt="Home product" loading="lazy" />
+                                        <div class="product-card-overlay">
+                                            <span class="btn btn-primary btn-sm" th:text="#{prod.view}">View</span>
+                                        </div>
+                                    </div>
+                                    <div class="product-card-body">
+                                        <div class="product-card-cat" th:text="${product.category?.name}">Category</div>
+                                        <div class="product-card-name" th:text="${product.name}">Name</div>
+                                        <div class="product-card-price"
+                                            th:text="${#numbers.formatInteger(product.basePrice,1,'COMMA')} + ' LBP'">
+                                            Price</div>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+                        <div th:if="${#lists.isEmpty(products)}" class="empty-results">
+                            <div class="empty-icon">🏠</div>
+                            <p class="empty-desc" th:text="#{prod.notfound}">No products found.</p>
+                            <a th:href="@{/catalogue}" class="btn btn-outline" th:text="#{prod.viewall2}">View All</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom">
+                <span>© 2025 MaisonHome Lebanon 🇱🇧</span>
+            </div>
+        </div>
+    </footer>
+    <script th:src="@{/js/app.js}"></script>
+</body>
+
+</html>

@@ -1,0 +1,523 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title th:text="${formTitle} + ' | MaisonHome Admin'">Product Form | Admin</title>
+    <meta name="robots" content="noindex" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@400;700&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+    <style>
+        /* ── Form extras ── */
+        .form-section {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-section-title {
+            font-size: 0.65rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .form-grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 1rem;
+        }
+
+        textarea.form-input {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .form-input {
+            width: 100%;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 0.8rem 1rem;
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color var(--transition);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .form-input:focus {
+            border-color: var(--gold);
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.7rem;
+            font-weight: 500;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .variant-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 80px auto;
+            gap: 0.75rem;
+            align-items: center;
+            margin-bottom: 0.75rem;
+            background: var(--surface2);
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+        }
+
+        .remove-variant {
+            background: var(--danger);
+            color: white;
+            border: none;
+            cursor: pointer;
+            padding: 0.5rem 0.75rem;
+            font-size: 0.75rem;
+            transition: opacity 0.2s;
+        }
+
+        .remove-variant:hover {
+            opacity: 0.8;
+        }
+
+        .img-preview {
+            max-width: 200px;
+            max-height: 200px;
+            object-fit: cover;
+            border: 1px solid var(--border);
+            display: none;
+            margin-top: 0.75rem;
+        }
+
+        .page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .badge-required {
+            color: var(--danger);
+            margin-left: 2px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="admin-layout">
+
+        <!-- SIDEBAR -->
+        <aside class="admin-sidebar">
+            <a class="brand" th:href="@{/admin}">MaisonHome</a>
+            <nav class="admin-nav">
+                <a th:href="@{/admin}">📊 Dashboard</a>
+                <a th:href="@{/admin/produits}" class="active">📦 Products</a>
+                <a th:href="@{/admin/produits/creer}"
+                    th:class="${formAction != null and formAction.contains('creer')} ? 'active' : ''">
+                    ➕ Add Product</a>
+                <a th:href="@{/}" style="margin-top:auto;color:var(--text-dim)">🏠 View Store</a>
+                <a th:href="@{/deconnexion}" style="color:var(--danger)">🔐 Logout</a>
+            </nav>
+        </aside>
+
+        <!-- MAIN -->
+        <main class="admin-main">
+            <div class="page-header" style="align-items:flex-start;">
+                <div>
+                    <h1 class="admin-header" style="font-size:1.8rem;" th:text="${formTitle}">Product Form</h1>
+                    <p style="color:var(--text-muted);font-size:0.85rem;margin-top:0.25rem;">
+                        Fields marked <span class="badge-required">*</span> are required.
+                    </p>
+                </div>
+                <div style="display:flex;gap:0.75rem;align-items:center;">
+                    <a th:href="@{/admin/produits}" class="btn btn-outline"
+                        style="font-size:0.8rem;padding:0.75rem 1rem;">← Back</a>
+                    <button type="button" onclick="document.getElementById('productForm').requestSubmit()"
+                        class="btn btn-primary" style="font-size:0.8rem;padding:0.75rem 1rem;">
+                        💾 Save Product
+                    </button>
+                </div>
+            </div>
+
+            <!-- Flash messages -->
+            <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+            <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+            <form th:if="${product?.id != null and product?.variants != null and !#lists.isEmpty(product.variants)}"
+                th:action="@{'/admin/produits/stock/' + ${product.id}}" method="post" id="stockForm">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" title="CSRF token" />
+            </form>
+
+            <form th:action="${formAction}" method="post" id="productForm" enctype="multipart/form-data">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" title="CSRF token" />
+
+                <!-- ── ESSENTIAL INFO (PRICE & NAME) ── -->
+                <div class="form-section">
+                    <div class="form-section-title">📋 Essential Information</div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label" for="productName">
+                                Product Name <span class="badge-required">*</span>
+                            </label>
+                            <input type="text" id="productName" name="name" class="form-input"
+                                th:value="${product?.name}"
+                                placeholder="e.g. Blue Oxford Shirt" required />
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="basePrice">
+                                Price (LBP) <span class="badge-required">*</span>
+                            </label>
+                            <input type="number" id="basePrice" name="basePrice" class="form-input"
+                                th:value="${product?.basePrice}" placeholder="e.g. 450000" min="0" step="1000"
+                                required />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ── SIZES / VARIANTS (only shown for new products) ── -->
+                <div class="form-section" th:if="${product?.id == null}">
+                    <div class="form-section-title">📐 Sizes &amp; Variants</div>
+                    <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:1rem;">
+                        Add the available sizes with their color and stock quantity.
+                    </p>
+                    <div id="variantsContainer">
+                        <!-- Default empty row -->
+                        <div class="variant-row">
+                            <div>
+                                <label class="form-label" for="sizeName0">Size</label>
+                                <input type="text" name="sizeName" class="form-input"
+                                    id="sizeName0" placeholder="S, M, L, XL, 38..." />
+                            </div>
+                            <div>
+                                <label class="form-label" for="sizeColor0">Color</label>
+                                <input type="text" name="sizeColor" id="sizeColor0" class="form-input"
+                                    placeholder="White, Navy..." />
+                            </div>
+                            <div>
+                                <label class="form-label" for="sizeStock0">Stock Quantity</label>
+                                <input type="number" name="sizeStock" id="sizeStock0" class="form-input" value="10"
+                                    min="0" aria-label="Stock quantity for size" title="Stock quantity" />
+                            </div>
+                            <button type="button" class="remove-variant" onclick="removeVariant(this)">✕</button>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-outline" style="margin-top:0.75rem;" onclick="addVariant()">
+                        ＋ Add Size
+                    </button>
+                </div>
+
+                <!-- Editable stock management for existing products -->
+                <div class="form-section"
+                    th:if="${product?.id != null and product?.variants != null and !#lists.isEmpty(product.variants)}">
+                    <div class="form-section-title">📦 Stock Management — Sizes &amp; Availability</div>
+                    <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:1rem;">
+                        Set the stock quantity for each size. Quantity = 0 → shown as <strong
+                            style="color:var(--danger);">"Not Available"</strong> to customers.
+                    </p>
+                    <table class="admin-table" style="margin-bottom:1rem;">
+                        <thead>
+                            <tr>
+                                <th>Size</th>
+                                <th>Color</th>
+                                <th>SKU</th>
+                                <th style="width:160px;">Stock Qty</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="v : ${product.variants}">
+                                <td style="font-weight:500;">
+                                    <input type="hidden" name="variantId" th:value="${v.id}" form="stockForm"
+                                        title="Variant ID" />
+                                    <span th:text="${v.size ?: '—'}">M</span>
+                                </td>
+                                <td style="color:var(--text-muted);" th:text="${v.color ?: '—'}">White</td>
+                                <td style="font-family:monospace;font-size:0.72rem;color:var(--text-dim);"
+                                    th:text="${v.sku ?: '—'}">SKU</td>
+                                <td>
+                                    <input type="number" name="newStock" th:value="${v.stockQuantity}" min="0"
+                                        step="1" class="form-input" form="stockForm"
+                                        aria-label="Stock quantity" title="Stock quantity"
+                                        style="padding:0.4rem 0.6rem;font-size:0.85rem;width:100px;" />
+                                </td>
+                                <td>
+                                    <!-- Stock indicator -->
+                                    <span th:if="${v.stockQuantity == 0}" class="badge badge-inactive">⛔ Out of
+                                        Stock</span>
+                                    <span th:if="${v.stockQuantity > 0 and v.stockQuantity <= 5}" class="badge"
+                                        style="background:rgba(201,168,76,0.15);color:var(--gold);">⚠️ Low
+                                        Stock</span>
+                                    <span th:if="${v.stockQuantity > 5}" class="badge badge-active">✅ In
+                                        Stock</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <button type="submit" class="btn btn-primary btn-sm" form="stockForm">
+                        💾 Save Stock Quantities
+                    </button>
+                </div>
+
+                <!-- ── MAIN PHOTO ── -->
+                <div class="form-section">
+                    <div class="form-section-title">🖼️ Main Product Photo</div>
+
+                    <!-- Upload zone -->
+                    <div id="uploadZone" onclick="document.getElementById('fileInput').click()"
+                        style="border:2px dashed var(--border);background:var(--surface2);padding:2.5rem;text-align:center;cursor:pointer;transition:border-color 0.3s;margin-bottom:1.25rem;position:relative;"
+                        ondragover="handleDragOver(event)" ondrop="handleDrop(event)">
+                        <div id="uploadPrompt">
+                            <div style="font-size:2.5rem;margin-bottom:0.75rem;">📷</div>
+                            <p style="font-weight:600;color:var(--text);margin-bottom:0.25rem;">Cliquez ou glissez une photo ici</p>
+                            <p style="font-size:0.78rem;color:var(--text-muted);">Screenshot, photo de téléphone, JPG, PNG, WebP... — Max 25 MB</p>
+                            <p style="font-size:0.73rem;color:var(--gold);margin-top:0.5rem;">✓ La photo est sauvegardée directement dans la base de données</p>
+                        </div>
+                        <!-- Preview inside the zone -->
+                        <img id="imgPreview" th:src="${product?.primaryImage?.imageUrl}"
+                            th:style="${product?.primaryImage?.imageUrl != null} ? 'max-width:100%;max-height:280px;object-fit:contain;display:block;margin:0 auto;' : 'display:none;max-width:100%;max-height:280px;object-fit:contain;'"
+                            alt="Preview" />
+                    </div>
+
+                    <!-- Hidden file inputs -->
+                    <!-- Gallery / file picker (PC or phone gallery) -->
+                    <input type="file" id="fileInput" accept="image/*" style="display:none;"
+                        aria-label="Choose product photo from gallery or computer"
+                        title="Choose product photo from gallery or computer"
+                        onchange="handleFileSelect(this, 'cameraInput')" />
+
+                    <!-- Camera capture (opens camera app on phone) -->
+                    <input type="file" id="cameraInput" accept="image/*" capture="environment"
+                        aria-label="Take product photo with camera" title="Take product photo with camera"
+                        style="display:none;" onchange="handleFileSelect(this, 'fileInput')" />
+
+                    <!-- Action buttons -->
+                    <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-bottom:1.25rem;">
+                        <button type="button" onclick="document.getElementById('fileInput').click()"
+                            class="btn btn-outline btn-sm" style="gap:0.5rem;">
+                            🖼️ Choose from Gallery / PC
+                        </button>
+                        <button type="button" onclick="document.getElementById('cameraInput').click()"
+                            class="btn btn-outline btn-sm"
+                            style="gap:0.5rem;border-color:var(--gold);color:var(--gold);">
+                            📷 Take a Photo (Camera)
+                        </button>
+                        <button type="button" id="clearBtn" onclick="clearPhoto()"
+                            class="btn btn-sm"
+                            style="display:none;background:var(--surface2);border:1px solid var(--border);color:var(--text-muted);">
+                            ✕ Remove Photo
+                        </button>
+                    </div>
+
+                    <!-- OR separator -->
+                    <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1rem;">
+                        <div style="flex:1;height:1px;background:var(--border);"></div>
+                        <span style="font-size:0.75rem;color:var(--text-dim);letter-spacing:0.1em;">OR PASTE A
+                            URL</span>
+                        <div style="flex:1;height:1px;background:var(--border);"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="imageUrlInput">Image URL</label>
+                        <input type="url" name="imageUrl" id="imageUrlInput" class="form-input"
+                            th:value="${product?.primaryImage?.imageUrl}" placeholder="https://images.unsplash.com/..."
+                            oninput="previewImageUrl(this.value)" />
+                    </div>
+                </div>
+
+                <!-- ── ADDITIONAL DETAILS ── -->
+                <div class="form-section">
+                    <div class="form-section-title">📝 Additional Details</div>
+                    <div class="form-group">
+                        <label class="form-label" for="categoryId">
+                            Category
+                        </label>
+                        <select name="categoryId" id="categoryId" class="form-input" aria-label="Category"
+                            title="Category">
+                            <option value="">— No Category —</option>
+                            <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}"
+                                th:selected="${product?.category?.id == cat.id}"></option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="description">Description & Informations (Commentaire)</label>
+                        <textarea name="description" id="description" class="form-input textarea"
+                            placeholder="Ajoutez toutes les informations utiles pour ce produit (matières utilisées, coupe, conseils d'entretien, commentaires commerciaux...)"
+                            th:text="${product?.description}"></textarea>
+                    </div>
+                </div>
+
+
+                <!-- ── ACTIONS ── -->
+                <div style="display:flex;gap:1rem;align-items:center;margin-top:1.5rem;">
+                    <button type="submit" class="btn btn-primary" style="padding:1rem 2.5rem;font-size:0.9rem;">
+                        💾 <span th:text="${product?.id != null} ? 'Save Changes' : 'Add Product'">Save</span>
+                    </button>
+                    <a th:href="@{/admin/produits}" class="btn btn-outline">Cancel</a>
+                </div>
+            </form>
+        </main>
+    </div>
+
+    <script>
+        var uploadZone = document.getElementById('uploadZone');
+        var imgPreview = document.getElementById('imgPreview');
+        var uploadPrompt = document.getElementById('uploadPrompt');
+        var clearBtn = document.getElementById('clearBtn');
+
+        function resetUploadPreview() {
+            imgPreview.style.display = 'none';
+            uploadPrompt.style.display = 'block';
+            clearBtn.style.display = 'none';
+            uploadZone.style.borderColor = 'var(--border)';
+        }
+
+        function showUploadPreview(src) {
+            imgPreview.src = src;
+            imgPreview.style.display = 'block';
+            uploadPrompt.style.display = 'none';
+            clearBtn.style.display = 'inline-flex';
+            uploadZone.style.borderColor = 'var(--gold)';
+        }
+
+        /* ── File selected from input or camera ── */
+        function handleFileSelect(input, otherInputId) {
+            if (!input.files || !input.files[0]) return;
+            var otherInput = document.getElementById(otherInputId);
+            input.name = 'imageFile';
+            if (otherInput) {
+                otherInput.value = '';
+                otherInput.removeAttribute('name');
+            }
+            var file = input.files[0];
+            var reader = new FileReader();
+            reader.onload = function (e) {
+                showUploadPreview(e.target.result);
+                // Clear URL input so file takes priority
+                document.getElementById('imageUrlInput').value = '';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        /* ── Drag over ── */
+        function handleDragOver(e) {
+            e.preventDefault();
+            uploadZone.style.borderColor = 'var(--gold)';
+            uploadZone.style.background = 'rgba(201,168,76,0.05)';
+        }
+
+        /* ── Drop ── */
+        function handleDrop(e) {
+            e.preventDefault();
+            uploadZone.style.background = 'var(--surface2)';
+            var file = e.dataTransfer.files[0];
+            if (!file || !file.type.startsWith('image/')) return;
+            var dt = new DataTransfer();
+            dt.items.add(file);
+            var fileInput = document.getElementById('fileInput');
+            var cameraInput = document.getElementById('cameraInput');
+            fileInput.files = dt.files;
+            fileInput.name = 'imageFile';
+            cameraInput.value = '';
+            cameraInput.removeAttribute('name');
+            var reader = new FileReader();
+            reader.onload = function (ev) {
+                showUploadPreview(ev.target.result);
+                document.getElementById('imageUrlInput').value = '';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        /* ── Preview from URL input ── */
+        function previewImageUrl(url) {
+            if (url && url.startsWith('http')) {
+                var fileInput = document.getElementById('fileInput');
+                var cameraInput = document.getElementById('cameraInput');
+                fileInput.value = '';
+                cameraInput.value = '';
+                fileInput.removeAttribute('name');
+                cameraInput.removeAttribute('name');
+                showUploadPreview(url);
+            } else {
+                resetUploadPreview();
+            }
+        }
+
+        /* ── Clear photo ── */
+        function clearPhoto() {
+            imgPreview.src = '';
+            resetUploadPreview();
+            var fileInput = document.getElementById('fileInput');
+            var cameraInput = document.getElementById('cameraInput');
+            fileInput.value = '';
+            cameraInput.value = '';
+            fileInput.removeAttribute('name');
+            cameraInput.removeAttribute('name');
+            document.getElementById('imageUrlInput').value = '';
+        }
+
+        /* ── Keep existing previewImage alias ── */
+        function previewImage(url) { previewImageUrl(url); }
+
+        /* Variant rows */
+        function addVariant() {
+            var container = document.getElementById('variantsContainer');
+            var row = document.createElement('div');
+            row.className = 'variant-row';
+            row.innerHTML = `
+            <div>
+                <label class="form-label">Size</label>
+                <input type="text" name="sizeName" class="form-input" placeholder="S, M, L, XL, 38..."
+                    aria-label="Size" title="Size"/>
+            </div>
+            <div>
+                <label class="form-label">Color</label>
+                <input type="text" name="sizeColor" class="form-input" placeholder="White, Navy..."
+                    aria-label="Color" title="Color"/>
+            </div>
+            <div>
+                <label class="form-label">Stock</label>
+                <input type="number" name="sizeStock" class="form-input" value="10" min="0"
+                    aria-label="Stock quantity" title="Stock quantity"/>
+            </div>
+            <button type="button" class="remove-variant" onclick="removeVariant(this)">✕</button>
+        `;
+            container.appendChild(row);
+        }
+
+        function removeVariant(btn) {
+            btn.closest('.variant-row').remove();
+        }
+
+        if (imgPreview.getAttribute('src')) {
+            uploadPrompt.style.display = 'none';
+            clearBtn.style.display = 'inline-flex';
+            uploadZone.style.borderColor = 'var(--gold)';
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" th:dir="${#locale.language == 'ar'} ? 'rtl' : 'ltr'"
+    xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title th:text="#{reg.title} + ' | TheStart Lebanon'">Register | TheStart</title>
+    <meta name="robots" content="noindex" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+
+<body>
+    <div style="position:fixed;top:1rem;right:1rem;z-index:999;"
+        th:style="${#locale.language == 'ar'} ? 'position:fixed;top:1rem;left:1rem;right:auto;z-index:999;' : 'position:fixed;top:1rem;right:1rem;z-index:999;'">
+        <a th:href="${#locale.language == 'ar'} ? '/inscription?lang=en' : '/inscription?lang=ar'"
+            class="lang-toggle-btn" th:text="#{nav.lang}">Language</a>
+    </div>
+    <div class="auth-page">
+        <div class="auth-card">
+            <a th:href="@{/}" class="brand"
+                style="font-size:1.5rem;display:block;text-align:center;margin-bottom:1.5rem;">TheStart</a>
+            <h1 th:text="#{reg.title}">Create Account</h1>
+            <p class="subtitle" th:text="#{reg.subtitle}">Join the TheStart community</p>
+
+            <div th:if="${erreur}" class="alert alert-danger" th:text="${erreur}"></div>
+
+            <form th:action="@{/inscription}" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="prenom" th:text="#{reg.firstname}">First Name</label>
+                        <input type="text" id="prenom" name="prenom" th:placeholder="#{reg.firstname}" required />
+                    </div>
+                    <div class="form-group">
+                        <label for="nom" th:text="#{reg.lastname}">Last Name</label>
+                        <input type="text" id="nom" name="nom" th:placeholder="#{reg.lastname}" required />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="email" th:text="#{reg.email}">Email</label>
+                    <input type="email" id="email" name="email" placeholder="you@email.com" required />
+                </div>
+                <div class="form-group">
+                    <label for="password" th:text="#{reg.password}">Password</label>
+                    <input type="password" id="password" name="password" th:placeholder="#{reg.password.hint}"
+                        minlength="8" required />
+                </div>
+                <button type="submit" class="btn btn-primary btn-full" style="margin-top:1rem;"
+                    th:text="#{reg.btn}">Create My Account</button>
+            </form>
+            <div class="auth-link">
+                <span th:text="#{reg.hasaccount}">Already have an account?</span>
+                <a th:href="@{/connexion}" th:text="#{reg.signin}">Sign in</a>
+            </div>
+            <div class="auth-link" style="margin-top:0.5rem;">
+                <a th:href="@{/}" style="color:var(--text-muted)" th:text="#{reg.back}">← Back to Home</a>
+            </div>
+        </div>
+    </div>
+    <script th:src="@{/js/app.js}"></script>
+</body>
+
+</html>
